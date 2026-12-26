@@ -1,7 +1,7 @@
-# MobileTrust Relay ![Hackathon Project](https://img.shields.io/badge/type-Hackathon%20Project-orange) 
+# Signalore ![Hackathon Project](https://img.shields.io/badge/type-Hackathon%20Project-orange) 
 ## A Resilient, Offline-First Emergency SMS Delivery Verification & Serverless Relay Engine for Disaster Operations
 
-> In critical disaster zones, messages save lives — but unconfirmed messages waste precious rescue time. **MobileTrust Relay** delivers deterministic, offline-first delivery verification across intermittent networks using native mobile SMS dispatch, carrier delivery receipts (DLR), and a stateless cloud relay backend — with zero traditional database servers and zero internet required on recipient devices.
+> In critical disaster zones, messages save lives — but unconfirmed messages waste precious rescue time. **Signalore** delivers deterministic, offline-first delivery verification across intermittent networks using native mobile SMS dispatch, carrier delivery receipts (DLR), and a stateless cloud relay backend — with zero traditional database servers and zero internet required on recipient devices.
 
 ---
 
@@ -9,7 +9,7 @@
 
 During natural disasters and emergencies in rural India (floods, cyclones, landslides), mobile data connectivity collapses first. While basic cellular SMS channels remain intermittently operational, emergency rescue responders lack **real-time verification** of whether critical distress messages were actually delivered or silently dropped by congested cell towers.
 
-**MobileTrust Relay** is an end-to-end, resilient communication framework engineered for rapid disaster coordination. The platform delivers:
+**Signalore** is an end-to-end, resilient communication framework engineered for rapid disaster coordination. The platform delivers:
 
 1. **Stateless Carrier-Receipt Relay Engine** — Ingests telecom delivery receipts (DLRs) from Indian telecom networks (Airtel, Jio, BSNL) and updates relay state in **< 15ms**.
 2. **2-Hour Offline Queue & Adaptive Sync Engine** — Retains and dispatches emergency alerts locally with exponential backoff and randomized jitter; auto-flushes on network reconnection.
@@ -30,17 +30,17 @@ In remote disaster response operations, field responders face severe communicati
 - **Battery & Storage Constraints**: Field devices run on constrained power and memory budgets; heavy databases crash field hardware.
 - **Lack of Traceable Evidence**: Without an immutable tracking ID lifecycle (`MTR-<TIMESTAMP>-<HASH>`), coordinators cannot audit where messages stalled in the delivery chain.
 
-MobileTrust Relay solves these challenges with a local-first, serverless-backed verification pipeline.
+Signalore solves these challenges with a local-first, serverless-backed verification pipeline.
 
 ---
 
-## How MobileTrust Relay works
+## How Signalore works
 
 The system follows a simple workflow:
 
 <div align="center">
-  <img src="docs/mobiletrust_relay_flow.png" alt="Aetheris Engine Architecture Diagram">
-  <p style="margin-top: 8px;"><b>Figure 1. MobileTrust Relay Relay Flow</b></p>
+  <img src="docs/signalore_relay_flow.png" alt="Relay flow">
+  <p style="margin-top: 8px;"><b>Figure 1. Signalore Relay Flow</b></p>
 </div>
 
 The app does not depend on a continuous internet connection.
@@ -72,16 +72,6 @@ If the device is offline, the message is stored locally. When connectivity retur
   <img src="docs/alert_lifecycle_flow.png" alt="Aetheris Engine Architecture Diagram">
   <p style="margin-top: 8px;"><b>Figure 2. End-to-End Emergency Alert Delivery Lifecycle: Offline-First SMS Dispatch to Confirmed Delivery</b></p>
 </div>
-
-
-### Four-Layer Data Pipeline
-
-| Layer | Primary Components | Core Responsibilities |
-| :--- | :--- | :--- |
-| **1. Mobile Dispatch & UI** | `DispatchScreen`, `SmsDispatcher`, `DeliveryStatusBadge`, `NetworkIndicator` | Validates Indian E.164 numbers, formats tracking footers, animates live delivery badges, renders offline disaster banner and 3-retry failure banner |
-| **2. Edge Storage & Security** | `MessageStore`, `SyncEngine`, `NetworkMonitor`, `StorageBudgetGuard` | 2-hour offline survivability, active HTTP probe heartbeat, exponential backoff + jitter, LRU pruning under 15MB |
-| **3. Cloud Relay & Serverless** | `relayClient`, `messageIngest.ts`, `carrierWebhook`, `statusQuery` | Stateless serverless handlers; parallel Promise.any fetch across candidate endpoints; auto carrier DLR simulation at 2.5s |
-| **4. Crypto & Deduplication** | `AES-GCM-256 Cipher`, `DeduplicationEngine`, `generateTrackingId` | AES-256-GCM payload encryption; SHA-256 temporal clustering; monotonic sequence tracking ID generation |
 
 ---
 
@@ -141,8 +131,8 @@ $$\text{Fingerprint} = \text{SHA-256}(\text{Recipient}_{\text{E164}} \,\|\, \tex
 ### Step 1 — Clone & Install
 
 ```bash
-git clone https://github.com/ayu9x/MobileTrust-Relay.git
-cd MobileTrust-Relay
+git clone https://github.com/harsh-space/signalore
+cd signalore
 
 # Install root workspace (mobile app + shared packages)
 npm install
@@ -189,10 +179,10 @@ npm run dev
 
 Expected output:
 ```
-[MobileTrust Relay] ✅ Cloud Relay listening on http://localhost:4000
-[MobileTrust Relay] 📡 SSE stream ready on   GET  /api/status/stream
-[MobileTrust Relay] 🔗 DLR Webhook ready on  POST /api/carrier/webhook
-[MobileTrust Relay] 📬 Ingest ready on       POST /api/messages/ingest
+[Signalore] ✅ Cloud Relay listening on http://localhost:4000
+[Signalore] 📡 SSE stream ready on   GET  /api/status/stream
+[Signalore] 🔗 DLR Webhook ready on  POST /api/carrier/webhook
+[Signalore] 📬 Ingest ready on       POST /api/messages/ingest
 ```
 
 Verify it's healthy:
@@ -272,8 +262,8 @@ curl http://localhost:4000/api/status/all
 3. Badge shows `→ SENT (CARRIER)` then transitions to `✓ DELIVERED` within ~3 seconds
 
 ### Demo 2 — Offline Disaster Queue (Airplane Mode)
-1. Turn on **Airplane Mode** → red `📡 OFFLINE DISASTER MODE` banner appears
-2. Send an alert → badge shows `⏳ OFFLINE QUEUED`
+1. Turn on **Airplane Mode** → red `OFFLINE DISASTER MODE` banner appears
+2. Send an alert → badge shows `OFFLINE QUEUED`
 3. Turn Airplane Mode **OFF** → app auto-flushes to `✓ DELIVERED`
 
 ### Demo 3 — Cell Tower Dropout & Critical Failure Triage
@@ -290,4 +280,4 @@ curl http://localhost:4000/api/status/all
 
 ## Conclusion
 
-**MobileTrust Relay** proves that mission-critical emergency verification does not require heavyweight persistent database servers or recipient internet connectivity. By combining native mobile SMS dispatch with stateless serverless cloud relays, carrier delivery receipt webhooks, and an active network probe engine, the system achieves sub-3-second delivery confirmations, 2-hour offline survivability, progressive retry dropout triage, and cryptographic payload protection in rural disaster environments.
+**Signalore** proves that mission-critical emergency verification does not require heavyweight persistent database servers or recipient internet connectivity. By combining native mobile SMS dispatch with stateless serverless cloud relays, carrier delivery receipt webhooks, and an active network probe engine, the system achieves sub-3-second delivery confirmations, 2-hour offline survivability, progressive retry dropout triage, and cryptographic payload protection in rural disaster environments.
